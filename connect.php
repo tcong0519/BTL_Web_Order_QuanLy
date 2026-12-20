@@ -7,7 +7,7 @@ $dbname = "web_order";
 $conn = new mysqli($servername, $username, $password, $dbname);
 
 if ($conn->connect_error) {
-    die("Kết nối thất bại: " . $conn->connect_error . " (Hãy import file database.sql vào phpMyAdmin trước nhé!)");
+    die("Kết nối thất bại: " . $conn->connect_error);
 }
-$conn->set_charset("utf8mb4");
+mysqli_set_charset($conn, "utf8mb4");
 ?>
