@@ -169,7 +169,7 @@ if (isset($_GET['page_layout'])) {
             </div>
             <div>
                 <a class="nut nut-xam" href="index.php" target="_blank">Xem Trang Chủ</a>
-                <a class="nut nut-do" href="dangxuat.php">Đăng xuất</a>
+                <a class="nut nut-do" href="dangxuat.php" onclick="return confirm('Bạn có chắc chắn muốn đăng xuất không?');">Đăng xuất</a>
             </div>
         </div>
         <nav>
