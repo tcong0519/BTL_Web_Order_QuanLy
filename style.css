@@ -1,0 +1,408 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: #222;
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 28px;
+}
+
+.thuong-hieu {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 8px;
+    background-color: white;
+    padding: 2px;
+}
+
+.ten-quan {
+    font-size: 20px;
+    display: block;
+}
+
+.loai-quan {
+    font-size: 12px;
+    background-color: rgba(255, 255, 255, 0.25);
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.menu {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+}
+
+.menu a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.menu a:hover {
+    text-decoration: underline;
+}
+
+.nut-sang-toi {
+    background-color: transparent;
+    color: white;
+    border: 1px solid white;
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+}
+
+.banner {
+    height: 240px;
+    margin: 20px 28px;
+    border-radius: 14px;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+}
+
+.lop-phu-banner {
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.45);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+.lop-phu-banner h1 {
+    margin: 6px 0;
+    font-size: 32px;
+}
+
+.lop-phu-banner p {
+    margin: 4px 0;
+    font-size: 15px;
+}
+
+.loi-chao {
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+}
+
+main {
+    display: flex;
+    gap: 24px;
+    margin: 0 28px;
+    align-items: flex-start;
+}
+
+aside {
+    width: 30%;
+    box-sizing: border-box;
+    background-color: white;
+    border: 2px solid #5a3825;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+section {
+    flex: 1;
+}
+
+h2 {
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+.hop-gio {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 10px;
+    background-color: #fafafa;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.gio-trong {
+    text-align: center;
+    color: #666;
+    font-size: 14px;
+    margin: 10px 0;
+}
+
+.dong-mon-gio {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px dashed #ccc;
+    padding: 7px 0;
+    font-size: 14px;
+}
+
+.dong-mon-gio:last-child {
+    border-bottom: none;
+}
+
+.nut-sl {
+    width: 25px;
+    height: 25px;
+    border: 1px solid #aaa;
+    background-color: white;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.nut-xoa-nho {
+    background-color: #d93025;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 7px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.tong-tien-gio {
+    background-color: #fff4e5;
+    border: 1px solid #f0cfa0;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+    margin: 10px 0 14px;
+}
+
+.nhan-form {
+    margin: 8px 0 4px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.nhom-radio {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="password"],
+input[type="date"],
+select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+}
+
+.nut-dat {
+    border: none;
+    border-radius: 6px;
+    padding: 10px 14px;
+    width: 100%;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.nut-dat:hover {
+    opacity: 0.9;
+}
+
+.loi {
+    color: #d93025;
+    font-weight: bold;
+    margin: 8px 0 0;
+}
+
+.ok {
+    color: #188038;
+    background-color: #e6f4ea;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: bold;
+    margin: 8px 0 0;
+}
+
+.dau-muc {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.dau-muc h2 {
+    margin: 0;
+}
+
+.form-tim {
+    display: flex;
+    gap: 8px;
+}
+
+.form-tim input {
+    margin: 0;
+    width: 240px;
+}
+
+.form-tim button {
+    width: auto;
+    padding: 9px 18px;
+}
+
+.ds-danh-muc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.nut-dm {
+    text-decoration: none;
+    color: #333;
+    background-color: white;
+    border: 1px solid #ccc;
+    padding: 7px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.ds-mon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.card {
+    width: 31%;
+    box-sizing: border-box;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.2s ease;
+}
+
+.card:hover {
+    transform: scale(1.02);
+}
+
+.anh-mon {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.anh-trong {
+    background-color: #eae0d5;
+    color: #555;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+.ten-nhom {
+    font-size: 12px;
+    color: #777;
+}
+
+.ten-mon {
+    font-size: 17px;
+    margin: 5px 0 4px;
+}
+
+.mo-ta-mon {
+    font-size: 13px;
+    color: #666;
+    margin: 0 0 8px;
+}
+
+.gia-ban {
+    font-size: 17px;
+    font-weight: bold;
+    margin: 0 0 10px;
+}
+
+.khung-tra-cuu {
+    margin-top: 32px;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background-color: white;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 9px;
+    text-align: center;
+    font-size: 14px;
+}
+
+footer {
+    background-color: #282C34;
+    color: #ddd;
+    text-align: center;
+    padding: 20px;
+    margin-top: 32px;
+    line-height: 1.6;
+}
+
+body.toi {
+    background-color: #1c1c1c;
+    color: #eee;
+}
+
+body.toi aside,
+body.toi .card,
+body.toi .hop-gio,
+body.toi .khung-tra-cuu,
+body.toi table {
+    background-color: #2b2b2b;
+    color: #eee;
+    border-color: #555;
+}
+
+body.toi .tong-tien-gio {
+    background-color: #3d3326;
+    color: #ffd27d;
+}
+
+body.toi .gia-ban {
+    color: #ffd27d;
+}
