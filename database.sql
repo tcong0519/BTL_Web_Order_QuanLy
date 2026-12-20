@@ -1,3 +1,4 @@
+-- Cơ sở dữ liệu hệ thống quản lý và đặt món web_order
 SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS web_order CHARACTER SET utf8mb4;
 USE web_order;

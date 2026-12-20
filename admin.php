@@ -165,11 +165,11 @@ if (isset($_GET['page_layout'])) {
         <div class="thanh-tren-admin">
             <div>
                 <b style="font-size: 18px;">QUẢN TRỊ QUÁN: <?php echo $caiDat['ten_quan']; ?></b>
-                <span style="font-size: 13px; margin-left: 10px;">(Xin chào: <?php echo $_SESSION['ho_ten']; ?>)</span>
+                <span style="font-size: 13px; margin-left: 10px;">(Xin chào: amdin)</span>
             </div>
             <div>
                 <a class="nut nut-xam" href="index.php" target="_blank">Xem Trang Chủ</a>
-                <a class="nut nut-do" href="dangxuat.php">Đăng xuất</a>
+                <a class="nut nut-do" href="dangxuat.php" onclick="return confirm('Bạn có chắc chắn muốn đăng xuất không?');">Đăng xuất</a>
             </div>
         </div>
         <nav>
