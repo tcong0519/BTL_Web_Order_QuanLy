@@ -1,6 +1,7 @@
 <?php
 session_start();
 require 'connect.php';
+require_once 'giaodien.php';
 
 function hien($giaTri) {
     return htmlspecialchars((string)$giaTri, ENT_QUOTES, 'UTF-8');
@@ -10,57 +11,44 @@ function tien($gia) {
     return number_format($gia, 0, ',', '.') . 'đ';
 }
 
-function anhQuan($ten) {
-    return $ten && is_file(__DIR__ . '/' . $ten) ? $ten : '';
-}
-
-$quan = $conn->query("SELECT * FROM cau_hinh WHERE id = 1")->fetch_assoc();
+$quan = $conn->query("SELECT * FROM cai_dat WHERE id = 1")->fetch_assoc();
 if (!$quan) {
     die('Chưa có cấu hình quán.');
 }
 
+$quan = anhThuongHieu($quan);
 $tenQuan = explode(' - ', $quan['ten_quan'], 2);
+if ($quan['ten_quan'] == 'Góc Nhỏ Coffee & Food') {
+    $tenQuan = ['Góc Nhỏ', 'Coffee & Food'];
+}
 $ten = $tenQuan[0];
-$nhan = $tenQuan[1] ?? $quan['loai_hinh'];
+$nhan = $tenQuan[1] ?? $quan['loai_quan'];
 $moCua = explode(' - ', $quan['mo_ta'], 2);
-$logo = anhQuan($quan['logo']);
-$banner = anhQuan($quan['banner']);
+$logo = $quan['logo'] ? $quan['logo'] . '?v=gn4' : '';
+$banner = $quan['banner'] ? $quan['banner'] . '?v=gn4' : '';
 $mauNen = $quan['mau_nen'] ?: '#fdf6ec';
 $mauChinh = $quan['mau_chu_dao'] ?: '#5a3825';
 $danhMuc = $conn->query("SELECT * FROM danh_muc ORDER BY id")->fetch_all(MYSQLI_ASSOC);
 
 // Lấy thực đơn một lần. Chỉ dùng giá vốn trong PHP khi tính đơn.
-$sql = "SELECT sp.*, dm.ten_danh_muc FROM san_pham sp
-        LEFT JOIN danh_muc dm ON sp.danh_muc_id = dm.id
-        WHERE sp.trang_thai = 1 ORDER BY sp.danh_muc_id, sp.id DESC";
+$sanPham = layMon($conn);
 $thucDon = [];
 $giaVon = [];
-$noiBat = [];
-foreach ($conn->query($sql) as $dong) {
-    $id = (int)$dong['id'];
+$noiBat = monNoiBat($sanPham);
+foreach ($sanPham as $id => $dong) {
     $nhom = $dong['ten_danh_muc'] ?: 'Thực đơn';
-    $anhMon = anhQuan($dong['hinh_anh']);
     $maNhom = (int)$dong['danh_muc_id'];
     $thucDon[$id] = [
         'id' => $id,
-        'ten' => $dong['ten_sp'],
+        'ten' => $dong['ten_mon'],
         'gia' => (int)$dong['gia_ban'],
-        'anh' => $anhMon ?: ($logo ?: 'anh/logo-goc-nho.jpg'),
+        'anh' => $dong['hinh_anh'],
+        'moTa' => $dong['mo_ta'] ?? '',
         'nhom' => $nhom,
         'maNhom' => $maNhom,
         'doUong' => preg_match('/cà phê|trà|uống|nước|sinh tố|đá xay|matcha|coffee|cafe/u', mb_strtolower($nhom)) == 1
     ];
     $giaVon[$id] = (int)$dong['gia_von'];
-
-    // Ưu tiên một món có ảnh ở mỗi danh mục.
-    if (!isset($noiBat[$maNhom]) && count($noiBat) < 3 && $anhMon) {
-        $noiBat[$maNhom] = $id;
-    }
-}
-foreach ($thucDon as $mon) {
-    if (count($noiBat) < 3 && !in_array($mon['id'], $noiBat)) {
-        $noiBat[] = $mon['id'];
-    }
 }
 
 // Giữ nguyên hai bảng đơn hàng. Ghi yêu cầu riêng vào phần ghi chú của quán.
@@ -73,22 +61,17 @@ $sdt = trim($_POST['sdt'] ?? '');
 $diaChi = trim($_POST['banDiaChi'] ?? '');
 $ghiChu = trim($_POST['ghiChu'] ?? '');
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btnDatMon'])) {
-    $noiNhan = '';
-    if ($cachNhan == 'taiQuan' && $diaChi != '') {
-        $noiNhan = 'Bàn ' . $diaChi;
-    } elseif ($cachNhan == 'mangVe') {
-        $noiNhan = 'Mang về';
-    } elseif ($cachNhan == 'giaoHang' && $diaChi != '') {
-        $noiNhan = 'Giao đến ' . $diaChi;
-    }
-
+// Đọc lại giỏ hàng khi đặt món hoặc tra cứu để giữ món đang chọn.
+$traCuu = isset($_POST['sdt_tracuu']) || isset($_GET['sdt_tracuu']);
+if (isset($_POST['btnDatMon']) || isset($_POST['sdt_tracuu'])) {
     $tongTien = 0;
     $tongVon = 0;
     $yeuCau = [];
     $maMon = $_POST['maMon'] ?? [];
     if (!is_array($maMon) || count($maMon) == 0) {
-        $loi = 'Hãy chọn món trước khi đặt.';
+        if (isset($_POST['btnDatMon'])) {
+            $loi = 'Hãy chọn món trước khi đặt.';
+        }
         $maMon = [];
     }
     foreach ($maMon as $i => $ma) {
@@ -110,16 +93,34 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btnDatMon'])) {
             $yeuCau[] = $sl . ' × ' . $mon['ten'] . ' (' . $ghiMon . ')';
         }
     }
+}
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btnDatMon'])) {
+    $noiNhan = '';
+    $hinhThuc = '';
+    if ($cachNhan == 'taiQuan' && $diaChi != '') {
+        $hinhThuc = 'Ngồi tại bàn';
+        $noiNhan = preg_match('/^bàn /iu', $diaChi) ? $diaChi : 'Bàn ' . $diaChi;
+    } elseif ($cachNhan == 'mangVe') {
+        $hinhThuc = 'Mang về';
+        $noiNhan = 'Khách nhận tại quầy';
+    } elseif ($cachNhan == 'giaoHang' && $diaChi != '') {
+        $hinhThuc = 'Giao tận nơi';
+        $noiNhan = $diaChi;
+    }
+
     if ($ghiChu != '') {
         $yeuCau[] = $ghiChu;
     }
     $ghiDon = implode(' / ', $yeuCau);
     if (!hash_equals($_SESSION['maDatMon'], $_POST['maForm'] ?? '')) {
         $loi = 'Đơn đã được gửi hoặc phiên đặt món đã hết hạn. Vui lòng kiểm tra lại.';
-    } elseif ($hoTen == '' || mb_strlen($hoTen) > 100 || !$noiNhan || mb_strlen($noiNhan) > 100) {
+    } elseif ($hoTen == '' || mb_strlen($hoTen) > 100 || $noiNhan == '' || mb_strlen($noiNhan) > 200) {
         $loi = 'Vui lòng kiểm tra họ tên và nơi nhận món.';
     } elseif (!preg_match('/^0[0-9]{9}$/', $sdt)) {
         $loi = 'Số điện thoại cần có 10 chữ số, bắt đầu bằng số 0.';
+    } elseif (preg_match('/[<>]/', $hoTen . $noiNhan . $ghiDon)) {
+        $loi = 'Vui lòng nhập thông tin không chứa thẻ HTML.';
     } elseif (mb_strlen($ghiDon) > 255) {
         $loi = 'Vui lòng rút gọn các ghi chú xuống 255 ký tự.';
     }
@@ -128,21 +129,21 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btnDatMon'])) {
         $conn->begin_transaction();
         try {
             $conn->execute_query("INSERT INTO don_hang
-                (ho_ten, sdt, ban_dia_chi, ghi_chu, tong_gia_von, tong_tien, trang_thai)
-                VALUES (?, ?, ?, ?, ?, ?, 'Chờ xác nhận')",
-                [$hoTen, $sdt, $noiNhan, $ghiDon, $tongVon, $tongTien]);
+                (ho_ten, sdt, hinh_thuc, ban_dia_chi, ghi_chu, tong_gia_von, tong_tien, trang_thai, ngay_dat)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 'Chờ xác nhận', CURDATE())",
+                [$hoTen, $sdt, $hinhThuc, $noiNhan, $ghiDon, $tongVon, $tongTien]);
             $maDon = $conn->insert_id;
             foreach ($gioCu as $dong) {
                 $id = $dong['id'];
                 $mon = $thucDon[$id];
                 $sl = $dong['sl'];
                 $conn->execute_query("INSERT INTO chi_tiet_don_hang
-                    (don_hang_id, san_pham_id, ten_sp, so_luong, gia_von, gia_ban, thanh_tien)
+                    (don_hang_id, san_pham_id, ten_mon, so_luong, gia_von, gia_ban, thanh_tien)
                     VALUES (?, ?, ?, ?, ?, ?, ?)",
                     [$maDon, $id, $mon['ten'], $sl, $giaVon[$id], $mon['gia'], $sl * $mon['gia']]);
             }
             $conn->commit();
-            $_SESSION['donMoi'] = $maDon;
+            $_SESSION['donGocNho'] = $maDon;
             $_SESSION['vuaDat'] = true;
             unset($_SESSION['maDatMon']);
             header('Location: index.php?don=1');
@@ -154,13 +155,41 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btnDatMon'])) {
     }
 }
 
-// Chỉ tra cứu đơn gần nhất của chính phiên này.
+// Tra cứu theo số điện thoại. Chỉ hiện món, tổng tiền và trạng thái.
+$sdtTra = trim($_POST['sdt_tracuu'] ?? $_GET['sdt_tracuu'] ?? '');
+$loiTra = '';
+$ketQuaTra = [];
+if ($traCuu) {
+    if (!preg_match('/^0[0-9]{9}$/', $sdtTra)) {
+        $loiTra = 'Vui lòng nhập số điện thoại gồm 10 chữ số.';
+    } else {
+        $dsDon = $conn->execute_query("SELECT dh.id, dh.ngay_dat, dh.hinh_thuc, dh.trang_thai,
+            dh.tong_tien, ct.ten_mon, ct.so_luong
+            FROM don_hang dh LEFT JOIN chi_tiet_don_hang ct ON ct.don_hang_id = dh.id
+            WHERE dh.sdt = ? ORDER BY dh.id DESC, ct.id", [$sdtTra]);
+        foreach ($dsDon as $dong) {
+            $ma = $dong['id'];
+            if (!isset($ketQuaTra[$ma])) {
+                $ketQuaTra[$ma] = $dong;
+                $ketQuaTra[$ma]['mon'] = [];
+            }
+            if ($dong['ten_mon']) {
+                $ketQuaTra[$ma]['mon'][] = $dong['so_luong'] . ' × ' . $dong['ten_mon'];
+            }
+        }
+        if (!$ketQuaTra) {
+            $loiTra = 'Chưa tìm thấy đơn nào với số điện thoại này.';
+        }
+    }
+}
+
+// Hiện biên nhận của đơn vừa đặt trong phiên này.
 $don = null;
-if (isset($_SESSION['donMoi'])) {
-    $don = $conn->execute_query("SELECT id, trang_thai, ngay_tao, ban_dia_chi, ghi_chu, tong_tien
-        FROM don_hang WHERE id = ?", [$_SESSION['donMoi']])->fetch_assoc();
+if (isset($_SESSION['donGocNho'])) {
+    $don = $conn->execute_query("SELECT id, trang_thai, ngay_dat, hinh_thuc, ban_dia_chi, ghi_chu, tong_tien
+        FROM don_hang WHERE id = ?", [$_SESSION['donGocNho']])->fetch_assoc();
     if ($don) {
-        $chiTiet = $conn->execute_query("SELECT ten_sp, so_luong, thanh_tien
+        $chiTiet = $conn->execute_query("SELECT ten_mon, so_luong, thanh_tien
             FROM chi_tiet_don_hang WHERE don_hang_id = ? ORDER BY id", [$don['id']]);
     }
 }
@@ -176,6 +205,9 @@ function theMon($mon, $lon) {
             <div>
                 <span class="nhan-dm"><?= hien($mon['nhom']) ?></span>
                 <h3><button type="button" onclick="xemMon(<?= $id ?>)"><?= hien($mon['ten']) ?></button></h3>
+                <?php if (!$lon && $mon['moTa']) { ?>
+                    <p class="mo-ta-mon"><?= hien($mon['moTa']) ?></p>
+                <?php } ?>
                 <b class="gia-mon"><?= tien($mon['gia']) ?></b>
             </div>
             <button type="button" class="them" aria-label="Thêm <?= hien($mon['ten']) ?> vào giỏ"
@@ -191,7 +223,10 @@ function theMon($mon, $lon) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= hien($quan['ten_quan']) ?></title>
-    <link rel="stylesheet" href="style.css?v=2">
+    <?php if ($logo) { ?>
+        <link rel="icon" href="<?= hien($logo) ?>">
+    <?php } ?>
+    <link rel="stylesheet" href="style.css?v=gn4">
     <style>
         .cua-hang {
             --nen: <?= hien($mauNen) ?>;
@@ -213,9 +248,7 @@ function theMon($mon, $lon) {
             <a class="muc" href="#thucDon" onclick="chonMuc(1)">Thực đơn</a>
             <a class="muc" href="#gioiThieu" onclick="chonMuc(2)">Về quán</a>
             <a class="muc" href="#lienHe" onclick="chonMuc(3)">Liên hệ</a>
-            <?php if ($don) { ?>
-                <button onclick="moKhung('donMoi')">Đơn #<?= $don['id'] ?></button>
-            <?php } ?>
+            <button onclick="moKhung('traCuu')">Tra cứu đơn</button>
         </nav>
         <div class="cong-cu">
             <button onclick="timMon()" aria-label="Tìm món" class="nut-tron"><span class="kinh"></span></button>
@@ -231,11 +264,11 @@ function theMon($mon, $lon) {
 <main id="trangChu">
     <div class="rong">
         <section class="banner" aria-label="Giới thiệu quán">
-            <img id="anhBia" src="<?= hien($banner ?: $logo ?: 'anh/logo-goc-nho.jpg') ?>" alt=""
+            <img id="anhBia" src="<?= hien($banner ?: $logo ?: 'upload/logo-goc-nho.jpg') ?>" alt=""
                 style="display:<?= $banner ? 'block' : 'none' ?>">
             <div class="chu-banner">
                 <div class="nhan"><span></span><b id="loiChao">Chào mừng bạn</b></div>
-                <h1 id="tieuDe">Một chút cà phê,<br><i>một góc bình yên.</i></h1>
+                <h1 id="tieuDe">Món ngon tròn vị,<br><i>đồ uống đúng gu.</i></h1>
                 <p id="moTa"><?= hien($quan['mo_ta']) ?></p>
                 <a class="dat-ngay" href="#thucDon" onclick="return datNgay()">Đặt món ngay <span>→</span></a>
             </div>
@@ -300,7 +333,7 @@ function theMon($mon, $lon) {
         </section>
 
         <section id="gioiThieu" class="cau-chuyen">
-            <img src="<?= hien(anhQuan('anh/ca-phe-den-da.jpg') ?: $banner) ?>" alt="Cà phê tại <?= hien($ten) ?>">
+            <img src="<?= hien(anhQuan('upload/ca-phe-den-da.jpg') ?: $banner) ?>" alt="Cà phê tại <?= hien($ten) ?>">
             <div>
                 <div class="nhan"><span></span>Về quán</div>
                 <h2>Chuyện của <?= hien($ten) ?></h2>
@@ -318,9 +351,14 @@ function theMon($mon, $lon) {
             <strong><?= hien($ten) ?></strong>
             <p><?= hien($moCua[1] ?? $quan['mo_ta']) ?></p>
         </div>
-        <div><b>Liên hệ</b><p><?= hien($quan['dia_chi_lien_he']) ?></p></div>
+        <div>
+            <b>Liên hệ</b>
+            <p><?= hien($quan['dia_chi']) ?><br>
+                <a href="tel:<?= hien($quan['sdt_lien_he']) ?>"><?= hien($quan['sdt_lien_he']) ?></a>
+            </p>
+        </div>
         <div><a href="#trangChu" onclick="chonMuc(0)">Về đầu trang ↑</a>
-            <p><a href="<?= isset($_SESSION['admin_id']) ? 'admin.php' : 'dangnhap.php' ?>">Quản trị</a></p>
+            <p><a href="<?= ($_SESSION['dangnhap'] ?? '') == 'thanhcong' ? 'admin.php' : 'dangnhap.php' ?>">Quản trị</a></p>
         </div>
     </div>
 </footer>
@@ -337,6 +375,7 @@ function theMon($mon, $lon) {
             <h2 id="tenChiTiet"></h2>
             <b id="giaChiTiet"></b>
         </div>
+        <p id="moTaChiTiet"></p>
         <div id="tuyChon" class="hai-o">
             <label>Đường
                 <select id="duong">
@@ -382,6 +421,7 @@ function theMon($mon, $lon) {
         <form id="formDat" action="index.php" method="post" onsubmit="return kiemTraDatMon()">
             <input type="hidden" name="maForm" value="<?= hien($_SESSION['maDatMon']) ?>">
             <div id="danhSachChon"></div>
+            <div id="duLieuDon"></div>
             <div class="hang thao-tac">
                 <a href="#thucDon" onclick="dongKhung(); chonMuc(1)">+ Chọn thêm món</a>
                 <button type="button" onclick="xoaHetGio()">Xóa tất cả</button>
@@ -398,7 +438,7 @@ function theMon($mon, $lon) {
                 </select>
             </label>
             <label id="noiNhan"><span id="nhanNoi">Số bàn</span>
-                <input type="text" id="banDiaChi" name="banDiaChi" maxlength="90" value="<?= hien($diaChi) ?>">
+                <input type="text" id="banDiaChi" name="banDiaChi" maxlength="190" value="<?= hien($diaChi) ?>">
             </label>
             <div class="hai-o">
                 <label>Họ và tên
@@ -416,6 +456,36 @@ function theMon($mon, $lon) {
         <p class="loi" role="alert" id="loi"><?= hien($loi) ?></p>
     </section>
 
+    <section class="hop" id="traCuu" role="dialog" aria-label="Tra cứu đơn hàng">
+        <div class="hang dau-hop">
+            <h2>Tra cứu đơn hàng</h2>
+            <button class="dong" onclick="dongKhung()" aria-label="Đóng tra cứu">×</button>
+        </div>
+        <?php if ($don) { ?>
+            <button class="lien-ket" onclick="moKhung('donMoi')">Xem đơn vừa đặt #<?= $don['id'] ?> →</button>
+        <?php } ?>
+        <form method="post" action="index.php">
+            <div id="gioTraCuu"></div>
+            <label>Số điện thoại đặt món
+                <input type="tel" name="sdt_tracuu" value="<?= hien($sdtTra) ?>" required
+                    maxlength="10" pattern="0[0-9]{9}" placeholder="Nhập số điện thoại gồm 10 chữ số">
+            </label>
+            <button type="submit" class="nut-chinh">Xem đơn</button>
+        </form>
+        <p class="loi"><?= hien($loiTra) ?></p>
+        <?php foreach ($ketQuaTra as $ma => $dong) { ?>
+            <article class="don-tra">
+                <div class="hang">
+                    <b>Đơn #<?= $ma ?></b>
+                    <strong><?= hien($dong['trang_thai']) ?></strong>
+                </div>
+                <small><?= hien($dong['ngay_dat']) ?> · <?= hien($dong['hinh_thuc']) ?></small>
+                <p><?= hien(implode(', ', $dong['mon'])) ?></p>
+                <b>Tổng tiền <?= tien($dong['tong_tien']) ?></b>
+            </article>
+        <?php } ?>
+    </section>
+
     <?php if ($don) { ?>
         <section class="hop" id="donMoi" role="dialog" aria-label="Đơn hàng vừa đặt">
             <div class="hang dau-hop">
@@ -425,11 +495,11 @@ function theMon($mon, $lon) {
             <?php if (!empty($_SESSION['vuaDat'])) { ?>
                 <p>Đặt món thành công. Cảm ơn bạn!</p>
             <?php } ?>
-            <p><b><?= hien($don['trang_thai']) ?></b> · <?= hien($don['ngay_tao']) ?></p>
-            <p><?= hien($don['ban_dia_chi']) ?></p>
+            <p><b><?= hien($don['trang_thai']) ?></b> · <?= hien($don['ngay_dat']) ?></p>
+            <p><?= hien($don['hinh_thuc']) ?> · <?= hien($don['ban_dia_chi']) ?></p>
             <?php foreach ($chiTiet as $ct) { ?>
                 <div class="hang dong-don">
-                    <span><?= $ct['so_luong'] ?> × <?= hien($ct['ten_sp']) ?></span>
+                    <span><?= $ct['so_luong'] ?> × <?= hien($ct['ten_mon']) ?></span>
                     <b><?= tien($ct['thanh_tien']) ?></b>
                 </div>
             <?php } ?>
@@ -446,10 +516,10 @@ function theMon($mon, $lon) {
     var anhNoiBat = [0<?php foreach ($noiBat as $id) { echo ', ' . $id; } ?>];
     var anhChinh = <?= json_encode($banner) ?>;
     var gioHang = <?= json_encode($gioCu, JSON_UNESCAPED_UNICODE) ?>;
-    var danhMuc = <?= (int)($_GET['danh_muc_id'] ?? 0) ?>;
-    var khungDau = "<?= $loi ? 'datMon' : ($don && isset($_GET['don']) ? 'donMoi' : '') ?>";
+    var danhMuc = <?= (int)($_GET['danh_muc'] ?? $_GET['danh_muc_id'] ?? 0) ?>;
+    var khungDau = "<?= $loi ? 'datMon' : ($traCuu ? 'traCuu' : ($don && isset($_GET['don']) ? 'donMoi' : '')) ?>";
 </script>
 <?php unset($_SESSION['vuaDat']); ?>
-<script src="script.js?v=2"></script>
+<script src="script.js?v=gn4"></script>
 </body>
 </html>

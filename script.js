@@ -51,7 +51,7 @@ function doiAnh(buoc) {
     o("anhBia").style.display = anh ? "block" : "none";
     o("loiChao").textContent = mon ? mon.nhom : loiChao;
     o("tieuDe").innerHTML = mon ? chuoi(mon.ten) : tieuDe;
-    o("moTa").textContent = mon ? tien(mon.gia) : moTa;
+    o("moTa").textContent = mon ? (mon.moTa ? mon.moTa + " · " : "") + tien(mon.gia) : moTa;
     if (o("viTri")) {
         var cham = "";
         for (var i = 0; i < soAnh; i++) {
@@ -160,6 +160,7 @@ function xemMon(id) {
     o("anhChiTiet").alt = dangXem.ten;
     o("nhomChiTiet").textContent = dangXem.nhom;
     o("tenChiTiet").textContent = dangXem.ten;
+    o("moTaChiTiet").textContent = dangXem.moTa;
     o("giaChiTiet").textContent = tien(dangXem.gia);
     o("tuyChon").style.display = dangXem.doUong ? "grid" : "none";
     o("duong").value = "";
@@ -253,6 +254,7 @@ function xoaHetGio() {
 
 function hienThiGioHang() {
     var html = "";
+    var duLieu = "";
     var tong = 0;
     var soMon = 0;
     for (var i = 0; i < gioHang.length; i++) {
@@ -270,13 +272,15 @@ function hienThiGioHang() {
         html += '<span>' + dong.sl + '</span>';
         html += '<button type="button" aria-label="Tăng" onclick="doiSoLuong(' + i + ',1)">+</button></div></div>';
         html += '<div class="tien-dong"><b>' + tien(thanhTien) + '</b>';
-        html += '<button type="button" onclick="doiSoLuong(' + i + ',-99)">Xóa</button></div>';
-        html += '<input type="hidden" name="maMon[]" value="' + m.id + '">';
-        html += '<input type="hidden" name="donGia[]" value="' + m.gia + '">';
-        html += '<input type="hidden" name="soLuong[]" value="' + dong.sl + '">';
-        html += '<input type="hidden" name="ghiMon[]" value="' + chuoi(dong.ghi) + '"></div>';
+        html += '<button type="button" onclick="doiSoLuong(' + i + ',-99)">Xóa</button></div></div>';
+        duLieu += '<input type="hidden" name="maMon[]" value="' + m.id + '">';
+        duLieu += '<input type="hidden" name="donGia[]" value="' + m.gia + '">';
+        duLieu += '<input type="hidden" name="soLuong[]" value="' + dong.sl + '">';
+        duLieu += '<input type="hidden" name="ghiMon[]" value="' + chuoi(dong.ghi) + '">';
     }
     o("danhSachChon").innerHTML = html;
+    o("duLieuDon").innerHTML = duLieu;
+    o("gioTraCuu").innerHTML = duLieu;
     o("gioTrong").style.display = soMon ? "none" : "block";
     o("formDat").style.display = soMon ? "block" : "none";
     o("tongSo").textContent = "Tạm tính (" + soMon + " món)";
@@ -346,6 +350,9 @@ doiAnh(0);
 chonNhom(danhMuc);
 doiNoiNhan();
 hienThiGioHang();
+if (!khungDau && location.hash == "#traCuu") {
+    khungDau = "traCuu";
+}
 if (khungDau) {
     moKhung(khungDau);
 }

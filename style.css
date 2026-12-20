@@ -92,8 +92,8 @@ h2 {
     color: var(--gia);
 }
 .logo-quan {
-    width: 48px;
-    height: 48px;
+    width: 52px;
+    height: 52px;
     border-radius: 50%;
 }
 .thuong-hieu small {
@@ -106,15 +106,15 @@ h2 {
 #menu {
     display: flex;
     align-items: center;
-    gap: clamp(16px, 2.7vw, 42px);
+    gap: clamp(15px, 2.15vw, 36px);
     font-size: 15px;
     font-weight: bold;
 }
-.muc {
+.muc, #menu button {
     padding: 10px 0;
     border-bottom: 2px solid transparent;
 }
-.dang-chon, .muc:hover {
+.dang-chon, .muc:hover, #menu button:hover {
     color: var(--gia);
     border-color: #c67f39;
 }
@@ -208,7 +208,10 @@ h2 {
     position: absolute;
     width: 100%;
     height: 100%;
-    object-position: 55% 56%;
+    object-position: center;
+}
+#anhBia[src^="upload/banner.jpg"] {
+    object-position: 84% center;
 }
 .chu-banner {
     position: relative;
@@ -232,11 +235,12 @@ h2 {
 }
 h1 {
     margin: 18px 0;
-    font-size: clamp(47px, 5.1vw, 74px);
+    font-family: "Times New Roman", serif;
+    font-size: clamp(42px, 4.8vw, 64px);
     font-weight: normal;
     letter-spacing: -1.8px;
-    line-height: 1.04;
-    min-height: 2.08em;
+    line-height: 1.1;
+    min-height: 2.2em;
     max-width: 56%;
     overflow-wrap: anywhere;
 }
@@ -430,6 +434,7 @@ h3 button:hover {
     aspect-ratio: 1.28;
 }
 .the-ngang .thong-tin {
+    min-width: 0;
     flex: 1;
     padding: 0 10px 0 0;
 }
@@ -472,6 +477,35 @@ footer a:hover {
 .lop-phu, #thongBao {
     display: none;
 }
+/* Thông tin món và tra cứu đơn */
+.mo-ta-mon, #moTaChiTiet {
+    color: var(--phu);
+    line-height: 1.45;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+.mo-ta-mon {
+    margin: -4px 0 9px;
+}
+.don-tra {
+    padding: 16px;
+    border: 1px solid var(--vien);
+    border-radius: 14px;
+    margin-top: 16px;
+}
+.don-tra strong {
+    color: var(--gia);
+    font-size: 14px;
+}
+.don-tra small {
+    display: block;
+    color: var(--phu);
+    margin: 8px 0;
+}
+.don-tra p {
+    font-size: 15px;
+}
+
 /* Chi tiết món và giỏ hàng */
 .lop-phu {
     position: fixed;
@@ -509,13 +543,13 @@ footer a:hover {
     width: 34px;
     height: 34px;
 }
-.hop label, .hop-dang-nhap label {
+.hop label {
     display: block;
     font-size: 14px;
     font-weight: bold;
     margin: 14px 0;
 }
-.hop input, .hop select, .hop-dang-nhap input {
+.hop input, .hop select {
     width: 100%;
     font-size: 15px;
     font-weight: normal;
@@ -628,7 +662,7 @@ footer a:hover {
 #demChu {
     font-weight: normal;
 }
-.loi, .thong-bao-loi {
+.loi {
     color: #b22a20;
     margin-top: 14px;
     font-size: 14px;
@@ -749,14 +783,38 @@ footer a:hover {
         flex-wrap: wrap;
         gap: 24px;
     }
-    h1 {
-        max-width: 84%;
-    }
-    .chu-banner p {
-        max-width: 70%;
-    }
     #thongBao {
         top: 77px;
+    }
+}
+@media (min-width: 591px) and (max-width: 1040px) {
+    .chu-banner {
+        padding: 3.5% 5%;
+    }
+    h1 {
+        font-size: 4.75vw;
+        letter-spacing: -1px;
+        margin: 12px 0;
+        max-width: 60%;
+    }
+    .chu-banner p {
+        font-size: clamp(13px, 1.9vw, 15px);
+        max-width: 44%;
+    }
+    .dat-ngay {
+        margin-top: 16px;
+        padding: 10px 18px;
+    }
+    .doi-anh {
+        bottom: 15px;
+        gap: 10px;
+    }
+    .doi-anh button {
+        width: 35px;
+        height: 35px;
+    }
+    #anhBia[src^="upload/banner.jpg"] {
+        object-position: 74% center;
     }
 }
 @media (max-width: 590px) {
@@ -771,8 +829,8 @@ footer a:hover {
         display: none;
     }
     .logo-quan {
-        width: 36px;
-        height: 36px;
+        width: 40px;
+        height: 40px;
     }
     .nut-gio {
         padding: 9px 11px;
@@ -797,19 +855,25 @@ footer a:hover {
         margin-top: 14px;
         border-radius: 18px;
     }
-    .chu-banner {
-        padding: 32px 6% 78px;
-        background: linear-gradient(90deg, #1d0e05dc, #23140752);
-    }
+    /* Trên điện thoại, ảnh nằm trên phần chữ để thấy cả chảo bánh mì và hai ly. */
     #anhBia {
-        object-position: 70% center;
+        position: static;
+        height: auto;
+        aspect-ratio: 1.65;
+    }
+    #anhBia[src^="upload/banner.jpg"] {
+        object-position: 90% center;
+    }
+    .chu-banner {
+        padding: 22px 6% 24px;
+        background: linear-gradient(120deg, #29150b, #4c2a16);
     }
     .nhan {
         font-size: 10px;
         letter-spacing: 2px;
     }
     h1 {
-        font-size: clamp(33px, 9.5vw, 48px);
+        font-size: clamp(30px, 9.5vw, 48px);
         max-width: 100%;
         letter-spacing: -1px;
         margin: 15px 0;
@@ -825,9 +889,9 @@ footer a:hover {
         margin-top: 18px;
     }
     .doi-anh {
-        bottom: 17px;
+        bottom: 28px;
         right: 6%;
-        gap: 12px;
+        gap: 8px;
     }
     .doi-anh button {
         width: 34px;
@@ -871,6 +935,9 @@ footer a:hover {
     .the-ngang {
         padding: 9px;
         gap: 11px;
+    }
+    .the-ngang .mo-ta-mon {
+        display: none;
     }
     .the-ngang .anh-mon {
         aspect-ratio: 1;
@@ -929,13 +996,18 @@ footer a:hover {
         gap: 10px;
     }
 }
+@media (max-width: 400px) {
+    #viTri {
+        display: none;
+    }
+}
 @media (max-width: 375px) {
     .thuong-hieu {
         font-size: 20px;
     }
     .logo-quan {
-        width: 30px;
-        height: 30px;
+        width: 34px;
+        height: 34px;
     }
     .nut-tron, .mo-menu {
         width: 29px;
