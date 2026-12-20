@@ -1,3 +1,4 @@
+-- Cơ sở dữ liệu hệ thống quản lý và đặt món web_order
 SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS web_order CHARACTER SET utf8mb4;
 USE web_order;
@@ -115,3 +116,42 @@ INSERT INTO chi_tiet_don_hang (don_hang_id, san_pham_id, ten_mon, so_luong, gia_
 (2, 9, 'Mì Ý sốt bò bằm', 1, 20000, 45000, 45000),
 (3, 2, 'Cà phê sữa đá', 1, 9000, 25000, 25000),
 (3, 8, 'Bánh mì chảo đặc biệt', 1, 18000, 45000, 45000);
+
+
+USE web_order;
+
+INSERT INTO don_hang (id, ho_ten, sdt, hinh_thuc, ban_dia_chi, ghi_chu, tong_gia_von, tong_tien, trang_thai, ngay_dat) VALUES
+(5, 'Phạm Gia Bảo', '0911223344', 'Ngồi tại bàn', 'Bàn 02', 'Ít đá', 32000, 89000, 'Đã hoàn thành', '2026-07-10'),
+(6, 'Nguyễn Thảo Vy', '0922334455', 'Mang về', 'Khách nhận tại quầy', '', 24000, 65000, 'Đã hoàn thành', '2026-07-22'),
+(7, 'Đỗ Minh Tuấn', '0933556677', 'Giao tận nơi', '12 Cầu Diễn', 'Gọi khi đến nơi', 48000, 121000, 'Đã hoàn thành', '2026-08-08'),
+(8, 'Vũ Lan Anh', '0944667788', 'Ngồi tại bàn', 'Bàn 05', 'Ít ngọt', 25000, 67000, 'Đã hoàn thành', '2026-08-19'),
+(9, 'Hoàng Quốc Việt', '0955778899', 'Giao tận nơi', '48 Hồ Tùng Mậu', 'Thêm tương ớt', 62000, 160000, 'Đã hoàn thành', '2026-09-05'),
+(10, 'Bùi Ngọc Hân', '0966889900', 'Ngồi tại bàn', 'Bàn 04', '', 29000, 82000, 'Đã hoàn thành', '2026-09-21'),
+(11, 'Trịnh Đức Anh', '0977990011', 'Mang về', 'Khách nhận tại quầy', 'Không đá', 45000, 119000, 'Đã hoàn thành', '2026-10-12'),
+(12, 'Lê Thu Hà', '0988001122', 'Giao tận nơi', '85 Xuân Thủy', '', 49000, 115000, 'Đã hoàn thành', '2026-10-25'),
+(13, 'Ngô Hải Nam', '0912003344', 'Ngồi tại bàn', 'Bàn 06', 'Nhiều trân châu', 64000, 171000, 'Đã hoàn thành', '2026-11-09'),
+(14, 'Đặng Khánh Linh', '0923114455', 'Ngồi tại bàn', 'Bàn 03', 'Ít đường', 44000, 110000, 'Đã hoàn thành', '2026-11-24');
+
+INSERT INTO chi_tiet_don_hang (don_hang_id, san_pham_id, ten_mon, so_luong, gia_von, gia_ban, thanh_tien) VALUES
+(5, 1, 'Cà phê đen đá', 2, 7000, 22000, 44000),
+(5, 8, 'Bánh mì chảo đặc biệt', 1, 18000, 45000, 45000),
+(6, 3, 'Bạc xỉu kem sữa', 1, 11000, 30000, 30000),
+(6, 4, 'Trà đào cam sả', 1, 13000, 35000, 35000),
+(7, 6, 'Trà sữa trân châu đường đen', 2, 14000, 38000, 76000),
+(7, 9, 'Mì Ý sốt bò bằm', 1, 20000, 45000, 45000),
+(8, 2, 'Cà phê sữa đá', 1, 9000, 25000, 25000),
+(8, 7, 'Sinh tố bơ sáp', 1, 16000, 42000, 42000),
+(9, 5, 'Trà vải hoa hồng', 2, 13000, 35000, 70000),
+(9, 8, 'Bánh mì chảo đặc biệt', 2, 18000, 45000, 90000),
+(10, 3, 'Bạc xỉu kem sữa', 2, 11000, 30000, 60000),
+(10, 1, 'Cà phê đen đá', 1, 7000, 22000, 22000),
+(11, 7, 'Sinh tố bơ sáp', 2, 16000, 42000, 84000),
+(11, 4, 'Trà đào cam sả', 1, 13000, 35000, 35000),
+(12, 9, 'Mì Ý sốt bò bằm', 2, 20000, 45000, 90000),
+(12, 2, 'Cà phê sữa đá', 1, 9000, 25000, 25000),
+(13, 6, 'Trà sữa trân châu đường đen', 2, 14000, 38000, 76000),
+(13, 8, 'Bánh mì chảo đặc biệt', 1, 18000, 45000, 45000),
+(13, 2, 'Cà phê sữa đá', 2, 9000, 25000, 50000),
+(14, 5, 'Trà vải hoa hồng', 1, 13000, 35000, 35000),
+(14, 9, 'Mì Ý sốt bò bằm', 1, 20000, 45000, 45000),
+(14, 3, 'Bạc xỉu kem sữa', 1, 11000, 30000, 30000);
