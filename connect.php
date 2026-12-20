@@ -1,4 +1,5 @@
 <?php
+// Kết nối cơ sở dữ liệu web_order
 $servername = "localhost";
 $username = "root";
 $password = "";
