@@ -114,7 +114,7 @@ if (isset($_POST['user']) && isset($_POST['password'])) {
         </div>
 
         <p style="margin-top: 14px;">
-            <a href="index.php">← Quay về trang khách hàng</a>
+            <a href="index.php"><- Quay về trang khách hàng</a>
         </p>
     </div>
 </body>
