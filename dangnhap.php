@@ -3,27 +3,27 @@ ob_start();
 session_start();
 include 'connect.php';
 
-if (isset($_SESSION['dangnhap']) && $_SESSION['dangnhap'] == "thanhcong") {
+if (isset($_SESSION['admin_id'])) {
     header("Location: admin.php");
     exit;
 }
 
-$thongBaoLoi = "";
-if (isset($_POST['user']) && isset($_POST['password'])) {
-    $user = $_POST['user'];
-    $password = $_POST['password'];
+$loi = "";
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['user'], $_POST['password'])) {
+    $user = mysqli_real_escape_string($conn, trim($_POST['user']));
+    $password = mysqli_real_escape_string($conn, trim($_POST['password']));
 
     $sql = "SELECT * FROM nguoi_dung WHERE ten_dang_nhap = '$user' AND mat_khau = '$password'";
     $result = mysqli_query($conn, $sql);
 
     if (mysqli_num_rows($result) > 0) {
-        $nguoiDung = mysqli_fetch_assoc($result);
-        $_SESSION['dangnhap'] = "thanhcong";
-        $_SESSION['ho_ten'] = $nguoiDung['ho_ten'];
+        $row = mysqli_fetch_assoc($result);
+        $_SESSION['admin_id'] = (int)$row['id'];
+        $_SESSION['admin_ten'] = $row['ho_ten'];
         header("Location: admin.php");
         exit;
     } else {
-        $thongBaoLoi = "Tên đăng nhập hoặc mật khẩu không chính xác!";
+        $loi = "Tên đăng nhập hoặc mật khẩu không chính xác!";
     }
 }
 ?>
@@ -33,88 +33,56 @@ if (isset($_POST['user']) && isset($_POST['password'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng Nhập Quản Trị</title>
+    <link rel="stylesheet" href="style.css">
     <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f2ece4;
-        }
-        .khoi {
+        .hop-dang-nhap {
+            width: 360px;
+            max-width: 92%;
+            margin: 70px auto;
+            background: #fff;
             border: 1px solid #ccc;
             border-radius: 12px;
-            width: 340px;
-            margin: 15vh auto;
-            background-color: white;
             padding: 24px;
-            box-sizing: border-box;
+        }
+        .hop-dang-nhap h1 {
+            margin: 0 0 14px;
             text-align: center;
-        }
-        h1 {
-            margin: 0 0 16px;
             font-size: 24px;
-            color: #5a3825;
-        }
-        input {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 10px;
-            margin: 8px 0;
-            border: 1px solid #bbb;
-            border-radius: 6px;
-        }
-        button {
-            width: 100%;
-            padding: 10px;
-            margin-top: 8px;
-            background-color: #5a3825;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        button:hover {
-            opacity: 0.9;
         }
         .goi-y {
-            margin-top: 14px;
-            padding: 10px;
-            background-color: #fdf6ec;
-            border: 1px dashed #c8a987;
-            border-radius: 6px;
+            background: #f5efe6;
+            border: 1px dashed #8c6239;
+            padding: 10px 12px;
+            border-radius: 8px;
             font-size: 13px;
-        }
-        .loi {
-            color: red;
-            font-weight: bold;
-            margin-top: 10px;
-        }
-        a {
-            color: #5a3825;
-            text-decoration: none;
-            font-size: 14px;
+            margin-top: 16px;
+            text-align: center;
         }
     </style>
 </head>
 <body>
-    <div class="khoi">
+    <div class="hop-dang-nhap">
         <h1>Đăng Nhập Admin</h1>
         <form action="dangnhap.php" method="POST">
-            <input type="text" name="user" placeholder="Tên đăng nhập">
-            <input type="password" name="password" placeholder="Mật khẩu">
-            <button type="submit">Đăng Nhập</button>
+            <label>Tên đăng nhập</label>
+            <input type="text" name="user" placeholder="Nhập tài khoản..." required>
+
+            <label>Mật khẩu</label>
+            <input type="password" name="password" placeholder="Nhập mật khẩu..." required>
+
+            <button type="submit" class="nut-chinh">Đăng Nhập</button>
         </form>
 
-        <?php if ($thongBaoLoi != "") { ?>
-            <p class="loi"><?php echo $thongBaoLoi; ?></p>
+        <?php if ($loi != "") { ?>
+            <p class="thong-bao-loi" style="text-align:center;"><?php echo htmlspecialchars($loi); ?></p>
         <?php } ?>
 
         <div class="goi-y">
-            Tài khoản: <b>admin</b> | Mật khẩu: <b>123456</b>
+            Tài khoản mặc định: <b>admin</b> / Mật khẩu: <b>123456</b>
         </div>
 
-        <p style="margin-top: 14px;">
-            <a href="index.php">← Quay về trang khách hàng</a>
+        <p style="text-align: center; margin-top: 16px; font-size: 14px;">
+            <a href="index.php">← Quay về trang chủ</a>
         </p>
     </div>
 </body>
