@@ -165,11 +165,11 @@ if (isset($_GET['page_layout'])) {
         <div class="thanh-tren-admin">
             <div>
                 <b style="font-size: 18px;">QUẢN TRỊ QUÁN: <?php echo $caiDat['ten_quan']; ?></b>
-                <span style="font-size: 13px; margin-left: 10px;">(Xin chào: <?php echo $_SESSION['ho_ten']; ?>)</span>
+                <span style="font-size: 13px; margin-left: 10px;">(Xin chào: amdin)</span>
             </div>
             <div>
                 <a class="nut nut-xam" href="index.php" target="_blank">Xem Trang Chủ</a>
-                <a class="nut nut-do" href="dangxuat.php">Đăng xuất</a>
+                <a class="nut nut-do" href="dangxuat.php" onclick="return confirm('Bạn có chắc chắn muốn đăng xuất không?');">Đăng xuất</a>
             </div>
         </div>
         <nav>
@@ -191,40 +191,40 @@ if (isset($_GET['page_layout'])) {
                 include 'tongquan.php';
                 break;
             case 'donhang':
-                include 'donhang.php';
+                include 'donhang/donhang.php';
                 break;
             case 'xoadonhang':
-                include 'xoadonhang.php';
+                include 'donhang/xoadonhang.php';
                 break;
             case 'danhmuc':
-                include 'danhmuc.php';
+                include 'danhmuc/danhmuc.php';
                 break;
             case 'themdanhmuc':
-                include 'themdanhmuc.php';
+                include 'danhmuc/themdanhmuc.php';
                 break;
             case 'capnhatdanhmuc':
-                include 'capnhatdanhmuc.php';
+                include 'danhmuc/capnhatdanhmuc.php';
                 break;
             case 'xoadanhmuc':
-                include 'xoadanhmuc.php';
+                include 'danhmuc/xoadanhmuc.php';
                 break;
             case 'sanpham':
-                include 'sanpham.php';
+                include 'sanpham/sanpham.php';
                 break;
             case 'themsanpham':
-                include 'themsanpham.php';
+                include 'sanpham/themsanpham.php';
                 break;
             case 'capnhatsanpham':
-                include 'capnhatsanpham.php';
+                include 'sanpham/capnhatsanpham.php';
                 break;
             case 'xoasanpham':
-                include 'xoasanpham.php';
+                include 'sanpham/xoasanpham.php';
                 break;
             case 'dongvon':
-                include 'dongvon.php';
+                include 'von/dongvon.php';
                 break;
             case 'xoadongvon':
-                include 'xoadongvon.php';
+                include 'von/xoadongvon.php';
                 break;
             case 'giaodien':
                 include 'giaodien.php';
