@@ -12,6 +12,7 @@ if (isset($_POST['tenMon']) && isset($_POST['danhMucId']) && isset($_POST['giaVo
     $giaBan = $_POST['giaBan'];
     $target_file = $sp['hinh_anh'];
 
+    
     if ($_FILES['fileToUpload']['error'] == 0) {
         $duongDan = "upload/" . $_FILES['fileToUpload']['name'];
         if (move_uploaded_file($_FILES['fileToUpload']['tmp_name'], $duongDan)) {
