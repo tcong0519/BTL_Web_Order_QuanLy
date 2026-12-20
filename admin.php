@@ -191,40 +191,40 @@ if (isset($_GET['page_layout'])) {
                 include 'tongquan.php';
                 break;
             case 'donhang':
-                include 'donhang/donhang.php';
+                include 'donhang.php';
                 break;
             case 'xoadonhang':
-                include 'donhang/xoadonhang.php';
+                include 'xoadonhang.php';
                 break;
             case 'danhmuc':
-                include 'danhmuc/danhmuc.php';
+                include 'danhmuc.php';
                 break;
             case 'themdanhmuc':
-                include 'danhmuc/themdanhmuc.php';
+                include 'themdanhmuc.php';
                 break;
             case 'capnhatdanhmuc':
-                include 'danhmuc/capnhatdanhmuc.php';
+                include 'capnhatdanhmuc.php';
                 break;
             case 'xoadanhmuc':
-                include 'danhmuc/xoadanhmuc.php';
+                include 'xoadanhmuc.php';
                 break;
             case 'sanpham':
-                include 'sanpham/sanpham.php';
+                include 'sanpham.php';
                 break;
             case 'themsanpham':
-                include 'sanpham/themsanpham.php';
+                include 'themsanpham.php';
                 break;
             case 'capnhatsanpham':
-                include 'sanpham/capnhatsanpham.php';
+                include 'capnhatsanpham.php';
                 break;
             case 'xoasanpham':
-                include 'sanpham/xoasanpham.php';
+                include 'xoasanpham.php';
                 break;
             case 'dongvon':
-                include 'von/dongvon.php';
+                include 'dongvon.php';
                 break;
             case 'xoadongvon':
-                include 'von/xoadongvon.php';
+                include 'xoadongvon.php';
                 break;
             case 'giaodien':
                 include 'giaodien.php';

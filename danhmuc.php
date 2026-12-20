@@ -46,7 +46,6 @@ $result = mysqli_query($conn, $sql);
         <a class="nut nut-xanh" href="admin.php?page_layout=themdanhmuc">+ Thêm danh mục</a>
     </div>
 
-    <!-- ============= thanh tìm kiếm ========================== -->
     <form action="admin.php" method="GET" class="thanh-tim">
         <input type="hidden" name="page_layout" value="danhmuc">
         <input type="text" name="tim" value="<?php echo $tuKhoa; ?>" placeholder="Tìm tên danh mục...">
