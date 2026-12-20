@@ -108,11 +108,6 @@ if (isset($_POST['user']) && isset($_POST['password'])) {
         <?php if ($thongBaoLoi != "") { ?>
             <p class="loi"><?php echo $thongBaoLoi; ?></p>
         <?php } ?>
-
-        <div class="goi-y">
-            Tài khoản: <b>admin</b> | Mật khẩu: <b>123456</b>
-        </div>
-
         <p style="margin-top: 14px;">
             <a href="index.php"><- Quay về trang khách hàng</a>
         </p>
